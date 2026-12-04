@@ -11,6 +11,7 @@ NOTIFICATION_LEVEL = int(os.getenv("NOTIFICATION_LEVEL", "0"))
 NOTIFY_EXTENDED = int(os.getenv("NOTIFY_EXTENDED", "1"))
 
 CMS_URL = "https://cms.bahria.edu.pk/Logins/Student/Login.aspx"
+LMS_GATEWAY_URL = "https://cms.bahria.edu.pk/Sys/Common/GoToLMS.aspx"
 LMS_ASSIGNMENTS_URL = "https://lms.bahria.edu.pk/Student/Assignments.php"
 LMS_LOGOUT_URL = "https://lms.bahria.edu.pk/Student/includes/studentprocess.php?s=signout"
 CMS_LOGOUT_URL = "https://cms.bahria.edu.pk/Sys/Student/Logoff.aspx"

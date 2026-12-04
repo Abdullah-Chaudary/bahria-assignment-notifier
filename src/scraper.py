@@ -88,12 +88,17 @@ def login(page: Page) -> bool:
             page.click("#BodyPH_btnLogin")
             print(f"[LOGIN] Logged in as {config.ENROLLMENT_NUMBER}")
 
-            lms_button = page.wait_for_selector("#sideMenuList > a:nth-child(16)", timeout=30000)
-            page.evaluate("el => el.removeAttribute('target')", lms_button)
-            lms_button.click()
+            # Sidebar item positions shift when CMS adds menus, so use the gateway URL
+            # instead of clicking a numbered item.
+            page.wait_for_selector("#sideMenuList", timeout=30000)
+            page.goto(config.LMS_GATEWAY_URL, wait_until="networkidle")
 
             if "QualityAssuranceSurveys.aspx" in page.url:
                 print("[ERROR] Quality Assurance Survey pending. Complete it manually first.")
+                return False
+
+            if "lms.bahria.edu.pk" not in page.url:
+                print(f"[ERROR] LMS gateway did not open (landed on {page.url}).")
                 return False
 
             print("[LOGIN] LMS portal opened successfully.")
@@ -125,6 +130,11 @@ def fetch_assignments(page: Page) -> list[dict]:
     }""")
 
     print(f"[SCRAPER] Found {len(subjects)} subjects.")
+
+    if not subjects:
+        raise RuntimeError(
+            "Assignments page has no course options - LMS session or page layout may have changed."
+        )
 
     deadlines = []
 
