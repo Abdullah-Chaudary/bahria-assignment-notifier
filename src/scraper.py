@@ -117,6 +117,18 @@ def login(page: Page) -> bool:
     return False
 
 
+def open_course(page: Page, course_id: str):
+    """Course dropdown is hidden, so drive the page by URL (the same params it submits)."""
+    semester = page.evaluate("""() => {
+        const s = document.querySelector('#semesterId');
+        return s && s.value ? s.value : '';
+    }""")
+    url = f"{config.LMS_ASSIGNMENTS_URL}?oc={course_id}"
+    if semester:
+        url = f"{config.LMS_ASSIGNMENTS_URL}?s={semester}&oc={course_id}"
+    page.goto(url, wait_until="networkidle")
+
+
 def fetch_assignments(page: Page) -> list[dict]:
     print("[SCRAPER] Fetching assignments from LMS...")
 
@@ -139,7 +151,7 @@ def fetch_assignments(page: Page) -> list[dict]:
     deadlines = []
 
     for course in subjects:
-        page.select_option("#courseId", value=course["id"])
+        open_course(page, course["id"])
 
         try:
             page.wait_for_selector("table.table-hover tbody tr:not(:first-child)", timeout=5000)
@@ -223,7 +235,7 @@ BLANK_FILES_DIR = r"D:\Corrupted Files"
 
 
 def get_deadline_minutes_remaining(page: Page, course_id: str, assignment_number: str) -> int:
-    page.select_option("#courseId", value=course_id)
+    open_course(page, course_id)
     try:
         page.wait_for_selector("table.table-hover tbody tr:not(:first-child)", timeout=5000)
     except TimeoutError:
@@ -258,7 +270,7 @@ def get_deadline_minutes_remaining(page: Page, course_id: str, assignment_number
 def upload_blank_file(page: Page, course_id: str, course_name: str, assignment_number: str, assignment_name: str) -> bool:
     print(f"[UPLOAD] Attempting to upload blank file for {course_name} - {assignment_name}...")
 
-    page.select_option("#courseId", value=course_id)
+    open_course(page, course_id)
     try:
         page.wait_for_selector("table.table-hover tbody tr:not(:first-child)", timeout=5000)
     except TimeoutError:
@@ -330,7 +342,7 @@ def check_and_upload_emergency(page: Page) -> list[dict]:
     }""")
 
     for course in subjects:
-        page.select_option("#courseId", value=course["id"])
+        open_course(page, course["id"])
 
         try:
             page.wait_for_selector("table.table-hover tbody tr:not(:first-child)", timeout=5000)
