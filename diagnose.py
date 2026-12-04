@@ -52,11 +52,20 @@ def main():
         page.select_option("#BodyPH_ddlInstituteID", "1")
         page.select_option("#BodyPH_ddlSubUserType", "None")
         page.click("#BodyPH_btnLogin")
+        try:
+            page.wait_for_selector("#sideMenuList", timeout=30000)
+        except Exception as exc:
+            print("LOGIN_WAIT_ERROR:", exc)
+            dump(page, "after CMS login (no sidebar)")
+            return
         page.wait_for_load_state("networkidle")
         dump(page, "after CMS login")
 
         # Menu links near the LMS entry, without personal text.
-        menu = page.evaluate("""() => Array.from(document.querySelectorAll('#sideMenuList > a')).map((a, i) => ({i: i + 1, text: a.innerText.trim().slice(0, 40), href: (a.getAttribute('href') || '').slice(0, 80), target: a.getAttribute('target')}))""")
+        menu = page.evaluate("""() => {
+          const root = document.querySelector('#sideMenuList') || document.querySelector('.sidebar-menu') || document.querySelector('aside');
+          return root ? Array.from(root.querySelectorAll('a')).map((a, i) => ({i: i + 1, text: a.innerText.trim().slice(0, 40), href: (a.getAttribute('href') || '').slice(0, 80), target: a.getAttribute('target')})) : [];
+        }""")
         print("MENU:", menu)
 
         page.goto("https://cms.bahria.edu.pk/Sys/Common/GoToLMS.aspx", wait_until="networkidle")
