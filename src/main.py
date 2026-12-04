@@ -101,10 +101,6 @@ def parse_args():
 
 
 def do_check():
-    import diagnose
-    diagnose.main()
-    return
-
     retry_num = int(os.environ.get("RETRY_NUMBER", "0"))
 
     print(f"\n{'='*50}")
